@@ -1,0 +1,51 @@
+{
+  "name": "ai-agent-textbook",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/generate-search-index.js && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "verify:ready": "node scripts/verify-ready.js",
+    "verify:ch01": "node scripts/verify-ch01.js",
+    "verify:ch02": "node scripts/verify-ch02.js",
+    "verify:ch03": "node scripts/verify-ch03.js",
+    "verify:ch04": "node scripts/verify-ch04.js",
+    "verify:ch05": "node scripts/verify-ch05.js",
+    "verify:ch06": "node scripts/verify-ch06.js",
+    "verify:ch07": "node scripts/verify-ch07.js",
+    "verify:ch08": "node scripts/verify-ch08.js",
+    "verify:ch09": "node scripts/verify-ch09.js",
+    "verify:ch10": "node scripts/verify-ch10.js",
+    "verify:ch11": "node scripts/verify-ch11.js",
+    "verify:ch12": "node scripts/verify-ch12.js",
+    "verify:all": "npm run verify:ready && npm run verify:ch01 && npm run verify:ch02 && npm run verify:ch03 && npm run verify:ch04 && npm run verify:ch05 && npm run verify:ch06 && npm run verify:ch07 && npm run verify:ch08 && npm run verify:ch09 && npm run verify:ch10 && npm run verify:ch11 && npm run verify:ch12"
+  },
+  "dependencies": {
+    "clsx": "^2.1.0",
+    "framer-motion": "^11.18.2",
+    "gray-matter": "^4.0.3",
+    "lucide-react": "^0.400.0",
+    "next": "^15.5.20",
+    "prism-react-renderer": "^2.3.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^2.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.0",
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.0",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^15.0.0",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.5.0"
+  }
+}
