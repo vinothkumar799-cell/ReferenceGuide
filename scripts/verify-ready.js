@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const saveVerificationResult = require('./save-verify');
 
 const checks = [
   {
@@ -81,9 +82,11 @@ console.table(results.map(r => ({
 if (allPassed) {
   console.log('\n✅ All tools are installed and meet minimum version requirements!');
   console.log('You are ready for Chapter 1.');
+  saveVerificationResult('ready', results, true);
   process.exit(0);
 } else {
   console.log('\n❌ Some tools are missing or outdated. Please install/update them before continuing.');
   console.log('See Chapter 2 for installation instructions.');
+  saveVerificationResult('ready', results, false);
   process.exit(1);
 }

@@ -7,6 +7,7 @@ import { CHAPTERS_ZTP } from '@/lib/chapters-zero-to-prod';
 import { formatChapterNumber } from '@/lib/books';
 import ThemeToggle from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { useSearchModal } from '@/components/SearchContext';
 import {
   BookOpen,
   Rocket,
@@ -64,6 +65,7 @@ const PARTS = [
 ];
 
 export default function ZeroToProdLanding() {
+  const { openSearch } = useSearchModal();
   const [completedChapters, setCompletedChapters] = useState<number[]>([]);
   const [currentChapterNum, setCurrentChapterNum] = useState<number | null>(null);
 
@@ -98,7 +100,7 @@ export default function ZeroToProdLanding() {
                 <Link href="/zero-to-prod" className="text-primary-600 font-medium">Home</Link>
                 <Link href="/" className="text-textbook-muted hover:text-primary-600 transition-colors">AI Guide</Link>
                 <Link href="/zero-to-prod#chapters" className="text-textbook-muted hover:text-primary-600 transition-colors">Chapters</Link>
-                <Link href="/search?book=zero-to-prod" className="text-textbook-muted hover:text-primary-600 transition-colors">Search</Link>
+                <button onClick={openSearch} className="text-textbook-muted hover:text-primary-600 transition-colors">Search</button>
               </div>
               <ThemeToggle />
               <Link href="/zero-to-prod/chapters/how-the-internet-works" className="btn-primary no-print py-2 px-4" style={{background: 'linear-gradient(135deg, #059669, #0d9488)'}}>Start Learning</Link>

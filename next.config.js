@@ -5,8 +5,8 @@ const repoName = process.env.GITHUB_REPOSITORY
   : '';
 
 const nextConfig = {
-  output: 'export',
-  // Automatically configure subpath hosting on GitHub Pages
+  // output: 'export' is set via --export flag for GitHub Pages deploys only
+  // In normal dev/build, API routes need a server runtime
   basePath: isProd ? repoName : '',
   assetPrefix: isProd ? repoName : '',
   reactStrictMode: true,

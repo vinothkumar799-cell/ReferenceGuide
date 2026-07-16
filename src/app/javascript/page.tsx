@@ -7,6 +7,7 @@ import { CHAPTERS_JS } from '@/lib/chapters-javascript';
 import { formatChapterNumber } from '@/lib/books';
 import ThemeToggle from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { useSearchModal } from '@/components/SearchContext';
 import {
   BookOpen,
   Terminal,
@@ -52,6 +53,7 @@ const JS_FEATURES = [
 ];
 
 export default function JavaScriptLanding() {
+  const { openSearch } = useSearchModal();
   const [completedChapters, setCompletedChapters] = useState<number[]>([]);
   const [currentChapterNum, setCurrentChapterNum] = useState<number | null>(null);
 
@@ -86,7 +88,7 @@ export default function JavaScriptLanding() {
                 <Link href="/javascript" className="text-amber-600 font-medium">Home</Link>
                 <Link href="/" className="text-textbook-muted hover:text-amber-600 transition-colors">AI Guide</Link>
                 <Link href="/javascript#chapters" className="text-textbook-muted hover:text-amber-600 transition-colors">Chapters</Link>
-                <Link href="/search?book=javascript" className="text-textbook-muted hover:text-amber-600 transition-colors">Search</Link>
+                <button onClick={openSearch} className="text-textbook-muted hover:text-amber-600 transition-colors">Search</button>
               </div>
               <ThemeToggle />
               <Link href="/javascript/chapters/js-introduction" className="btn-primary no-print py-2 px-4" style={{background: 'linear-gradient(135deg, #D97706, #F59E0B)'}}>Start Learning</Link>

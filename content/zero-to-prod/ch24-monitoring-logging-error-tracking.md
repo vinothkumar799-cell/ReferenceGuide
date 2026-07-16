@@ -14,7 +14,7 @@ learningObjectives:
   - Centralize logs using structured logging (Winston/Pino)
   - Set up alerts for critical conditions
 keyConcepts:
-  - Three Pillars: Metrics, Logs, Traces
+  - "Three Pillars: Metrics, Logs, Traces"
   - Sentry Error Tracking
   - Prometheus Metrics Collection
   - Grafana Dashboards

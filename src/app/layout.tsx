@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import MainLayoutShell from '@/components/MainLayoutShell';
 import { ToastProvider } from '@/components/ToastProvider';
+import { SearchProvider } from '@/components/SearchContext';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -37,9 +38,11 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
         <ToastProvider>
-          <MainLayoutShell>
-            {children}
-          </MainLayoutShell>
+          <SearchProvider>
+            <MainLayoutShell>
+              {children}
+            </MainLayoutShell>
+          </SearchProvider>
         </ToastProvider>
       </body>
     </html>

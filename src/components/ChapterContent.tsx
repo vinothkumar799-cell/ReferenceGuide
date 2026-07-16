@@ -53,13 +53,36 @@ interface ChapterContentProps {
 }
 
 function extractHeadings(md: string) {
-  const regex = /^## (.+)$/gm;
-  const headings: { text: string; id: string }[] = [];
-  let match;
-  while ((match = regex.exec(md)) !== null) {
-    const text = match[1];
-    const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    headings.push({ text, id });
+  const lines = md.split('\n');
+  const headings: { text: string; id: string; line: number }[] = [];
+  const idCounts = new Map<string, number>();
+  
+  let inCodeBlock = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    if (line.startsWith('```')) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    
+    if (inCodeBlock) continue;
+    
+    if (line.startsWith('## ')) {
+      const text = line.substring(3).trim();
+      const baseId = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      
+      let id = baseId;
+      if (idCounts.has(baseId)) {
+        const count = idCounts.get(baseId)!;
+        idCounts.set(baseId, count + 1);
+        id = `${baseId}-${count}`;
+      } else {
+        idCounts.set(baseId, 1);
+      }
+      
+      headings.push({ text, id, line: i + 1 });
+    }
   }
   return headings;
 }
@@ -184,6 +207,20 @@ export default function ChapterContent({
   }, [pathname]);
 
   const headings = useMemo(() => extractHeadings(markdownContent), [markdownContent]);
+
+  const localComponents = useMemo(() => ({
+    ...MarkdownComponents,
+    h2: ({ children, node, ...props }: any) => {
+      const line = node?.position?.start?.line;
+      const heading = headings.find(h => h.line === line);
+      const id = heading ? heading.id : String(children).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      return (
+        <h2 id={id} className="text-2xl sm:text-3xl font-bold text-textbook-text mb-5 mt-6 scroll-mt-24" {...props}>
+          {children}
+        </h2>
+      );
+    }
+  }), [headings]);
 
   useEffect(() => {
     const key = `chapter-${chapter.number}-status`;
@@ -468,7 +505,7 @@ export default function ChapterContent({
           <div className="markdown-body">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
-              components={MarkdownComponents}
+              components={localComponents}
             >
               {markdownContent}
             </ReactMarkdown>

@@ -12,6 +12,54 @@ import { CHAPTERS_PY } from '@/lib/chapters-python';
 import { formatChapterNumber } from '@/lib/books';
 import { cn } from '@/lib/utils';
 
+interface GlossaryEntry {
+  term: string;
+  definition: string;
+  letter: string;
+}
+
+function parseGlossary(markdown: string): GlossaryEntry[] {
+  const entries: GlossaryEntry[] = [];
+  const lines = markdown.split('\n');
+  let currentLetter = '';
+  let pendingTerm: string | null = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+
+    const letterMatch = line.match(/^##\s+(\w)/);
+    if (letterMatch) {
+      currentLetter = letterMatch[1].toUpperCase();
+      pendingTerm = null;
+      continue;
+    }
+
+    const termMatch = line.match(/^\*\*(.+?)\*\*/);
+    if (termMatch) {
+      const term = termMatch[1].trim();
+      const afterBold = line.substring(termMatch[0].length).trim();
+      const separatorMatch = afterBold.match(/^[—–:-]\s*(.+)$/);
+
+      if (separatorMatch) {
+        const def = separatorMatch[1].trim();
+        entries.push({ term, definition: def, letter: currentLetter });
+        pendingTerm = null;
+      } else {
+        pendingTerm = term;
+      }
+      continue;
+    }
+
+    if (pendingTerm && line.startsWith(':')) {
+      const def = line.substring(1).trim();
+      entries.push({ term: pendingTerm, definition: def, letter: currentLetter });
+      pendingTerm = null;
+    }
+  }
+  return entries;
+}
+
 interface SearchResult {
   chapterNumber: number;
   chapterTitle: string;
@@ -172,12 +220,40 @@ function SearchPageInner() {
         }
       }
 
+      // Search glossary terms
+      const glossaryMarkdown = allContent['glossary'];
+      if (glossaryMarkdown && (bookFilter === 'all' || bookFilter === 'ai-agents')) {
+        const glossaryEntries = parseGlossary(glossaryMarkdown);
+        for (const entry of glossaryEntries) {
+          const termLower = entry.term.toLowerCase();
+          const defLower = entry.definition.toLowerCase();
+          
+          if (termLower.includes(q) || defLower.includes(q)) {
+            let matches = 0;
+            matches += termLower.split(q).length - 1;
+            matches += defLower.split(q).length - 1;
+            
+            const termSlug = entry.term.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            found.push({
+              chapterNumber: 0,
+              chapterTitle: entry.term,
+              chapterSlug: `glossary#term-${termSlug}`,
+              chapterPrefix: '/reference',
+              section: 'Glossary Definition',
+              snippet: entry.definition,
+              matches,
+              bookTitle: 'Glossary',
+            });
+          }
+        }
+      }
+
       setResults(found.sort((a, b) => b.matches - a.matches).slice(0, 20));
       setLoading(false);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [query, allContent, loaded, activeBooks]);
+  }, [query, allContent, loaded, activeBooks, bookFilter]);
 
   return (
     <div className="min-h-[calc(100vh-64px)] bg-textbook-bg transition-colors duration-300">
@@ -316,7 +392,7 @@ function SearchPageInner() {
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-2 text-sm text-textbook-muted mb-1">
                           <FileText className="w-4 h-4 text-primary-500" />
-                          <span>Chapter {formatChapterNumber(result.bookTitle === 'Zero to Production' ? 'zero-to-prod' : 'ai-agents', result.chapterNumber)}: {result.chapterTitle}</span>
+                          <span>{result.bookTitle === 'Glossary' ? `Glossary: ${result.chapterTitle}` : `Chapter ${formatChapterNumber(result.bookTitle === 'Zero to Production' ? 'zero-to-prod' : 'ai-agents', result.chapterNumber)}: ${result.chapterTitle}`}</span>
                           <span className="text-xs px-1.5 py-0.5 bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 rounded font-medium">
                             {result.matches} match{result.matches !== 1 ? 'es' : ''}
                           </span>
@@ -328,6 +404,8 @@ function SearchPageInner() {
                               ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
                               : result.bookTitle === 'Python'
                               ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                              : result.bookTitle === 'Glossary'
+                              ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
                               : 'bg-primary-100 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300'
                           )}>
                             {result.bookTitle}

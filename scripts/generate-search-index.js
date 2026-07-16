@@ -67,6 +67,14 @@ function generateIndex() {
     }
   }
 
+  // 5. Read Glossary
+  const glossaryPath = path.join(process.cwd(), 'content/reference/glossary.md');
+  if (fs.existsSync(glossaryPath)) {
+    const fileContents = fs.readFileSync(glossaryPath, 'utf8');
+    const { content } = matter(fileContents);
+    contentMap['glossary'] = content;
+  }
+
   fs.writeFileSync(outputFilePath, JSON.stringify(contentMap, null, 2), 'utf8');
   console.log('Search index generated successfully at public/search-index.json');
 }

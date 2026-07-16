@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const saveVerificationResult = require('./save-verify');
 
 console.log('🔍 Verifying Chapter 3 completion...\n');
 
@@ -45,6 +46,7 @@ if (failed.length > 0) {
   console.log('  2. USER_STORIES.md - At least 8 user stories with acceptance criteria');
   console.log('  3. MVP_SCOPE.md - MoSCoW prioritization');
   console.log('  4. docs/architecture/ADR-*.md - At least 1 ADR');
+  saveVerificationResult('ch03', checks, false);
   process.exit(1);
 } else {
   console.log('\n✅ Chapter 3 complete! You are ready for Chapter 4: Frontend Fundamentals.');
@@ -52,5 +54,6 @@ if (failed.length > 0) {
   console.log('  1. Create your project directory');
   console.log('  2. Start with the Architecture Kickoff prompt from your library');
   console.log('  3. Generate your OpenAPI contract and database schema');
+  saveVerificationResult('ch03', checks, true);
   process.exit(0);
 }

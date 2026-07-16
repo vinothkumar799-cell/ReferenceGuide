@@ -20,6 +20,7 @@ import { CHAPTERS_PY } from '@/lib/chapters-python';
 import { formatChapterNumber } from '@/lib/books';
 import { cn } from '@/lib/utils';
 import ThemeToggle from './ThemeToggle';
+import { useSearchModal } from './SearchContext';
 
 function getBookInfo(pathname: string) {
   const isJS = pathname.startsWith('/javascript');
@@ -105,6 +106,7 @@ function groupByPart(chapters: any[]) {
 
 export default function ChapterNavigation() {
   const pathname = usePathname();
+  const { openSearch } = useSearchModal();
   const [isOpen, setIsOpen] = useState(false);
   const [completedChapters, setCompletedChapters] = useState<number[]>([]);
   const [expandedParts, setExpandedParts] = useState<Record<string, boolean>>({});
@@ -393,12 +395,25 @@ export default function ChapterNavigation() {
         </nav>
 
         <div className="px-3 py-2 border-t border-textbook-border">
-          <Link
-            href={`/search${searchQuery}`}
-            className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-textbook-bg transition-colors text-sm text-textbook-muted hover:text-textbook-text"
+          <button
+            onClick={openSearch}
+            className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-textbook-bg transition-colors text-sm text-textbook-muted hover:text-textbook-text text-left"
           >
             <Search className="w-4 h-4" />
             <span>Search</span>
+            <kbd className="ml-auto hidden sm:inline-flex items-center gap-0.5 rounded border border-textbook-border bg-textbook-bg px-1.5 py-0.5 font-mono text-[9px] font-medium text-textbook-muted">
+              Ctrl+K
+            </kbd>
+          </button>
+        </div>
+
+        <div className="px-3 py-2 border-t border-textbook-border">
+          <Link
+            href="/reference"
+            className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-textbook-bg transition-colors text-sm text-textbook-muted hover:text-textbook-text text-left"
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Reference</span>
           </Link>
         </div>
 

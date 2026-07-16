@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const saveVerificationResult = require('./save-verify');
 
 const chapterSlug = process.argv[2];
 const chapterNum = process.argv[3];
@@ -45,22 +46,29 @@ let allPassed = true;
 let passed = 0;
 let failed = 0;
 
+const statusChecks = [];
+
 checks.forEach(({ name, check }) => {
   try {
     if (check()) {
       console.log(`  ✅ ${name}`);
       passed++;
+      statusChecks.push({ check: name, passed: true });
     } else {
       console.log(`  ❌ ${name}`);
       allPassed = false;
       failed++;
+      statusChecks.push({ check: name, passed: false });
     }
   } catch {
     console.log(`  ❌ ${name} (error)`);
     allPassed = false;
     failed++;
+    statusChecks.push({ check: name, passed: false });
   }
 });
 
 console.log(`\n📊 Results: ${passed} passed, ${failed} failed`);
+const key = 'ch' + String(chapterNum).padStart(2, '0');
+saveVerificationResult(key, statusChecks, allPassed);
 process.exit(allPassed ? 0 : 1);

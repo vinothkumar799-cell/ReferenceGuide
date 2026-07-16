@@ -7,7 +7,7 @@ difficulty: Beginner
 prerequisites:
   - Chapter 1 completed
 learningObjectives:
-  - Identify the three tiers: frontend, backend, database
+  - "Identify the three tiers: frontend, backend, database"
   - Explain how data flows between the three tiers using the restaurant analogy
   - Understand why the frontend should never talk to the database directly
   - Map real apps (Instagram, Uber) to the three-tier model

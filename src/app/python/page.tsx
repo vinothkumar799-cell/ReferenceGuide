@@ -7,6 +7,7 @@ import { CHAPTERS_PY } from '@/lib/chapters-python';
 import { formatChapterNumber } from '@/lib/books';
 import ThemeToggle from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { useSearchModal } from '@/components/SearchContext';
 import {
   BookOpen,
   Terminal,
@@ -52,6 +53,7 @@ const PY_FEATURES = [
 ];
 
 export default function PythonLanding() {
+  const { openSearch } = useSearchModal();
   const [completedChapters, setCompletedChapters] = useState<number[]>([]);
   const [currentChapterNum, setCurrentChapterNum] = useState<number | null>(null);
 
@@ -86,7 +88,7 @@ export default function PythonLanding() {
                 <Link href="/python" className="text-blue-600 font-medium">Home</Link>
                 <Link href="/" className="text-textbook-muted hover:text-blue-600 transition-colors">AI Guide</Link>
                 <Link href="/python#chapters" className="text-textbook-muted hover:text-blue-600 transition-colors">Chapters</Link>
-                <Link href="/search?book=python" className="text-textbook-muted hover:text-blue-600 transition-colors">Search</Link>
+                <button onClick={openSearch} className="text-textbook-muted hover:text-blue-600 transition-colors">Search</button>
               </div>
               <ThemeToggle />
               <Link href="/python/chapters/py-introduction" className="btn-primary no-print py-2 px-4" style={{background: 'linear-gradient(135deg, #2563EB, #3B82F6)'}}>Start Learning</Link>

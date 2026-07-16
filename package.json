@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/generate-search-index.js && next build",
+    "build": "node scripts/build.js",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
@@ -24,12 +24,17 @@
     "verify:all": "npm run verify:ready && npm run verify:ch01 && npm run verify:ch02 && npm run verify:ch03 && npm run verify:ch04 && npm run verify:ch05 && npm run verify:ch06 && npm run verify:ch07 && npm run verify:ch08 && npm run verify:ch09 && npm run verify:ch10 && npm run verify:ch11 && npm run verify:ch12"
   },
   "dependencies": {
+    "@xenova/transformers": "^2.17.2",
     "clsx": "^2.1.0",
+    "fontkit": "^2.0.4",
     "framer-motion": "^11.18.2",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.400.0",
+    "marked": "^18.0.6",
     "next": "^15.5.20",
+    "pdf-lib": "^1.17.1",
     "prism-react-renderer": "^2.3.0",
+    "puppeteer": "^25.3.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-markdown": "^10.1.0",

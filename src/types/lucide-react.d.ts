@@ -40,4 +40,17 @@ declare module 'lucide-react' {
   export const ChevronUp: Icon;
   export const ChevronDown: Icon;
   export const Info: Icon;
+  export const Grid3x3: Icon;
+  export const BookMarked: Icon;
+  export const Printer: Icon;
+  export const Smartphone: Icon;
+  export const Code2: Icon;
+  export const Database: Icon;
+  export const Cloud: Icon;
+  export const Eye: Icon;
+  export const Bot: Icon;
+  export const Cog: Icon;
+  export const ExternalLink: Icon;
+  export const Network: Icon;
+  export const Server: Icon;
 }

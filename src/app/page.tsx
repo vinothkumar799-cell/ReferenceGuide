@@ -11,6 +11,7 @@ import { features, toolCategories, totalHours } from '@/lib/landing-data';
 import { formatChapterNumber } from '@/lib/books';
 import ThemeToggle from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { useSearchModal } from '@/components/SearchContext';
 import {
   BookOpen,
   Rocket,
@@ -24,9 +25,13 @@ import {
   Brain,
   Layers,
   Globe,
+  FileText,
+  Grid3x3,
+  BookMarked,
 } from 'lucide-react';
 
 export default function HomePage() {
+  const { openSearch } = useSearchModal();
   const [completedChapters, setCompletedChapters] = useState<number[]>([]);
   const [currentChapterNum, setCurrentChapterNum] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<string>('All');
@@ -69,7 +74,8 @@ export default function HomePage() {
               <div className="hidden md:flex items-center gap-6 mr-2">
                 <Link href="#chapters" className="text-textbook-muted hover:text-primary-600 transition-colors">Chapters</Link>
                 <Link href="#tools" className="text-textbook-muted hover:text-primary-600 transition-colors">Tools</Link>
-                <Link href="/search" className="text-textbook-muted hover:text-primary-600 transition-colors">Search</Link>
+                <Link href="/reference" className="text-textbook-muted hover:text-primary-600 transition-colors">Reference</Link>
+                <button onClick={openSearch} className="text-textbook-muted hover:text-primary-600 transition-colors">Search</button>
               </div>
               <ThemeToggle />
               <Link href="/chapters/what-is-software" className="btn-primary no-print py-2 px-4">Start Learning</Link>
@@ -345,6 +351,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Reference */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-textbook-card/30 border-y border-textbook-border backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl sm:text-4xl font-bold text-textbook-text mb-4">Reference Materials</h2>
+            <p className="text-xl text-textbook-muted max-w-2xl mx-auto">
+              Quick-access glossary, appendices, cheat sheets, and cards — bookmark these for daily use.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { icon: BookMarked, title: 'Glossary', desc: 'A–Z definitions of key terms', href: '/reference/glossary', color: 'bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300' },
+              { icon: FileText, title: 'Appendices', desc: 'Docker, Git, HTTP, SQL references', href: '/reference/appendix/docker-cli', color: 'bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300' },
+              { icon: Layers, title: 'Cheat Sheets', desc: 'Git, React, TypeScript, Docker Compose', href: '/reference/cheat-sheet/git-basics', color: 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' },
+              { icon: Grid3x3, title: 'Quick Cards', desc: 'Ultra-compact syntax references', href: '/reference/cards', color: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300' },
+            ].map((ref) => (
+              <Link key={ref.title} href={ref.href} className="card p-5 group hover:shadow-md transition-all text-center">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 ${ref.color}`}>
+                  <ref.icon className="w-6 h-6" />
+                </div>
+                <h3 className="font-semibold text-textbook-text group-hover:text-primary-600 transition-colors mb-1">{ref.title}</h3>
+                <p className="text-sm text-textbook-muted">{ref.desc}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Book Switcher */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -365,6 +399,7 @@ export default function HomePage() {
                 bgBar: string;
                 bgHover: string; darkBgHover: string;
                 buttonBg: string; darkButtonBg: string;
+                shadowHover: string;
               }> = {
                 primary: {
                   border: 'border-primary-200 dark:border-primary-800',
@@ -376,6 +411,7 @@ export default function HomePage() {
                   bgBar: 'bg-primary-500',
                   bgHover: 'group-hover:bg-primary-600', darkBgHover: 'dark:group-hover:bg-primary-500',
                   buttonBg: 'bg-primary-100', darkButtonBg: 'dark:bg-primary-950/80',
+                  shadowHover: 'group-hover:shadow-primary-500/10',
                 },
                 emerald: {
                   border: 'border-emerald-200 dark:border-emerald-800',
@@ -387,6 +423,7 @@ export default function HomePage() {
                   bgBar: 'bg-emerald-500',
                   bgHover: 'group-hover:bg-emerald-600', darkBgHover: 'dark:group-hover:bg-emerald-500',
                   buttonBg: 'bg-emerald-100', darkButtonBg: 'dark:bg-emerald-950/80',
+                  shadowHover: 'group-hover:shadow-emerald-500/10',
                 },
                 amber: {
                   border: 'border-amber-200 dark:border-amber-800',
@@ -398,6 +435,7 @@ export default function HomePage() {
                   bgBar: 'bg-amber-500',
                   bgHover: 'group-hover:bg-amber-600', darkBgHover: 'dark:group-hover:bg-amber-500',
                   buttonBg: 'bg-amber-100', darkButtonBg: 'dark:bg-amber-950/80',
+                  shadowHover: 'group-hover:shadow-amber-500/10',
                 },
                 blue: {
                   border: 'border-blue-200 dark:border-blue-800',
@@ -409,6 +447,7 @@ export default function HomePage() {
                   bgBar: 'bg-blue-500',
                   bgHover: 'group-hover:bg-blue-600', darkBgHover: 'dark:group-hover:bg-blue-500',
                   buttonBg: 'bg-blue-100', darkButtonBg: 'dark:bg-blue-950/80',
+                  shadowHover: 'group-hover:shadow-blue-500/10',
                 },
               };
               return map[c] || map.primary;
@@ -493,9 +532,10 @@ export default function HomePage() {
                         transition={{ duration: 0.4, delay: idx * 0.08 }}
                         whileHover={{ y: -8, scale: 1.02 }}
                         className={cn(
-                          'card p-6 h-full flex flex-col relative transition-all duration-300 border-2 pt-8',
+                          'card p-6 h-full flex flex-col relative transition-all duration-300 border-2 pt-8 overflow-visible',
                           t.border,
-                          'group-hover:shadow-xl group-hover:shadow-black/10 dark:group-hover:shadow-black/30',
+                          'group-hover:shadow-xl dark:group-hover:shadow-black/30',
+                          t.shadowHover,
                           'group-hover:border-transparent'
                         )}
                       >
@@ -550,7 +590,7 @@ export default function HomePage() {
                             {isStarted ? 'Continue Learning' : 'Start Learning'}
                           </span>
                           <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300', t.buttonBg, t.darkButtonBg, t.bgHover, t.darkBgHover)}>
-                            <ArrowRight className="w-4 h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5" />
+                            <ArrowRight className={cn("w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-white", t.textLight, t.textDark)} />
                           </div>
                         </div>
                       </motion.div>

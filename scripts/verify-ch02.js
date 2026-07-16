@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const saveVerificationResult = require('./save-verify');
 
 console.log('🔍 Verifying Chapter 2 completion...\n');
 
@@ -70,8 +71,10 @@ if (failed.length > 0) {
   console.log('  • All tools installed and working');
   console.log('  • Prompt Library project generated and running');
   console.log('  • AI_CONTEXT.md exists in your project');
+  saveVerificationResult('ch02', checks, false);
   process.exit(1);
 } else {
   console.log('\n✅ Chapter 2 complete! You are ready for Chapter 3.');
+  saveVerificationResult('ch02', checks, true);
   process.exit(0);
 }

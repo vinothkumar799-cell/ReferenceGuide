@@ -9,7 +9,7 @@ prerequisites:
   - Git installed
 learningObjectives:
   - Explain what version control is using the time machine analogy
-  - Run the core Git workflow: clone, add, commit, push, pull
+  - "Run the core Git workflow: clone, add, commit, push, pull"
   - Create and switch between branches
   - Open and merge pull requests using GitHub Flow
   - Resolve merge conflicts when they arise

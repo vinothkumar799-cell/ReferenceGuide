@@ -31,8 +31,8 @@ export const BOOKS: Book[] = [
     chapterPrefix: '',
     chaptersRoute: '/chapters',
     apiRoute: '/api/chapter-content',
-    estimatedHours: 60,
-    chapterCount: 24,
+    estimatedHours: 75,
+    chapterCount: 30,
     numberPrefix: 'AI',
   },
   {

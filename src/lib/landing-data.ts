@@ -131,4 +131,4 @@ export const toolCategories = [
 
 export const tools: Tool[] = toolCategories.flatMap(c => c.tools);
 
-export const totalHours = 60;
+export const totalHours = 75;

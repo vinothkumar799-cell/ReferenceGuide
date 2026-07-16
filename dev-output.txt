@@ -1,0 +1,10 @@
+﻿
+> ai-agent-textbook@1.0.0 dev
+> next dev
+
+   Γû▓ Next.js 15.5.20
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.1.5:3000
+
+ Γ£ô Starting...
+ Γ£ô Ready in 5s
