@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { getChapter } from '@/lib/chapters';
+import { CHAPTERS, getChapter } from '@/lib/chapters';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
@@ -60,7 +60,13 @@ const PrintMarkdownComponents = {
   hr: () => <hr />,
 };
 
-export default async function PrintChapterPage({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateStaticParams() {
+  return CHAPTERS.map((chapter) => ({
+    slug: chapter.slug,
+  }));
+}
+
+export default async function PrintChapterPage({ params }: { params: Promise<any> }) {
   const { slug } = await params;
   const chapter = getChapter(slug);
 
