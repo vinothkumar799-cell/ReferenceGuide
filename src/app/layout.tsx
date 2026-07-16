@@ -4,6 +4,7 @@ import './globals.css';
 import MainLayoutShell from '@/components/MainLayoutShell';
 import { ToastProvider } from '@/components/ToastProvider';
 import { SearchProvider } from '@/components/SearchContext';
+import GlobalSearchModal from '@/components/GlobalSearchModal';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -42,6 +43,7 @@ export default function RootLayout({
             <MainLayoutShell>
               {children}
             </MainLayoutShell>
+            <GlobalSearchModal />
           </SearchProvider>
         </ToastProvider>
       </body>

@@ -232,127 +232,144 @@ export default function GlobalSearchModal() {
     });
   }, [bookFilter]);
 
-  // Search logic using fuzzy matching
+  // Search logic using fuzzy matching and exact substring matching with debouncing
   useEffect(() => {
     if (!query.trim()) {
       setResults([]);
       return;
     }
 
-    const q = query.toLowerCase().trim();
-    const found: SearchResult[] = [];
+    const handler = setTimeout(() => {
+      const q = query.toLowerCase().trim();
+      const found: SearchResult[] = [];
 
-    for (const book of activeBooks) {
-      for (const chapter of book.chaptersList) {
-        // 1. Check title
-        const titleMatch = fuzzyMatch(q, chapter.title);
-        if (titleMatch.matches) {
-          found.push({
-            chapterNumber: chapter.number,
-            chapterTitle: chapter.title,
-            chapterSlug: chapter.slug,
-            chapterPrefix: book.chaptersRoute,
-            section: 'Chapter Title',
-            snippet: chapter.subtitle,
-            score: titleMatch.score * 1.5, // prioritize title matches
-            bookTitle: book.title,
-            type: 'title'
-          });
-        }
-
-        // 2. Check concepts
-        for (const concept of chapter.keyConcepts) {
-          const conceptMatch = fuzzyMatch(q, concept);
-          if (conceptMatch.matches) {
+      for (const book of activeBooks) {
+        for (const chapter of book.chaptersList) {
+          // 1. Check title
+          const titleMatch = fuzzyMatch(q, chapter.title);
+          if (titleMatch.matches) {
             found.push({
               chapterNumber: chapter.number,
               chapterTitle: chapter.title,
               chapterSlug: chapter.slug,
               chapterPrefix: book.chaptersRoute,
-              section: `Concept: ${concept}`,
-              snippet: chapter.description,
-              score: conceptMatch.score * 1.2,
+              section: 'Chapter Title',
+              snippet: chapter.subtitle,
+              score: titleMatch.score * 1.5, // prioritize title matches
               bookTitle: book.title,
-              type: 'concept'
+              type: 'title'
             });
-            break; // only push once per chapter concepts to avoid duplicate chapter cards
           }
-        }
 
-        // 3. Search markdown contents if loaded
-        const indexKey = `${book.slugPrefix}${chapter.slug}`;
-        const markdown = allContent[indexKey];
-        if (markdown) {
-          const sections = markdown.split(/^## /m);
-          for (const section of sections) {
-            const sectionLower = section.toLowerCase();
-            const sectionTitle = section.split('\n')[0].trim() || 'Introduction';
-            
-            const contentMatch = fuzzyMatch(q, section);
-            if (contentMatch.matches) {
-              // Find snippet window
-              const idx = sectionLower.indexOf(q);
-              const start = Math.max(0, idx - 40);
-              const end = Math.min(section.length, idx + q.length + 50);
-              const snippet = (start > 0 ? '...' : '') +
-                section.substring(start, end).replace(/\n/g, ' ') +
-                (end < section.length ? '...' : '');
-
+          // 2. Check concepts
+          for (const concept of chapter.keyConcepts) {
+            const conceptMatch = fuzzyMatch(q, concept);
+            if (conceptMatch.matches) {
               found.push({
                 chapterNumber: chapter.number,
                 chapterTitle: chapter.title,
                 chapterSlug: chapter.slug,
                 chapterPrefix: book.chaptersRoute,
-                section: sectionTitle,
-                snippet,
-                score: contentMatch.score,
+                section: `Concept: ${concept}`,
+                snippet: chapter.description,
+                score: conceptMatch.score * 1.2,
                 bookTitle: book.title,
-                type: 'content'
+                type: 'concept'
               });
+              break; // only push once per chapter concepts to avoid duplicate chapter cards
+            }
+          }
+
+          // 3. Search markdown contents if loaded
+          const indexKey = `${book.slugPrefix}${chapter.slug}`;
+          const markdown = allContent[indexKey];
+          if (markdown) {
+            const markdownLower = markdown.toLowerCase();
+            // Fast check: if the entire chapter content doesn't contain the query substring, skip it
+            if (markdownLower.includes(q)) {
+              const sections = markdown.split(/^## /m);
+              for (const section of sections) {
+                const sectionLower = section.toLowerCase();
+                const sectionTitle = section.split('\n')[0].trim() || 'Introduction';
+
+                // Check for exact substring matches or title fuzzy matches
+                const titleMatch = fuzzyMatch(q, sectionTitle);
+                const substringMatch = sectionLower.includes(q);
+
+                if (titleMatch.matches || substringMatch) {
+                  const idx = substringMatch ? sectionLower.indexOf(q) : 0;
+                  const start = Math.max(0, idx - 40);
+                  const end = Math.min(section.length, idx + q.length + 50);
+                  const snippet = (start > 0 ? '...' : '') +
+                    section.substring(start, end).replace(/\n/g, ' ') +
+                    (end < section.length ? '...' : '');
+
+                  const score = titleMatch.matches 
+                    ? titleMatch.score * 1.1 
+                    : 50 + (1.0 - idx / section.length) * 30;
+
+                  found.push({
+                    chapterNumber: chapter.number,
+                    chapterTitle: chapter.title,
+                    chapterSlug: chapter.slug,
+                    chapterPrefix: book.chaptersRoute,
+                    section: sectionTitle,
+                    snippet,
+                    score,
+                    bookTitle: book.title,
+                    type: 'content'
+                  });
+                }
+              }
+            }
           }
         }
       }
-    }
-  }
 
-    // 4. Search glossary terms
-    const glossaryMarkdown = allContent['glossary'];
-    if (glossaryMarkdown && (bookFilter === 'all' || bookFilter === 'ai-agents')) {
-      const glossaryEntries = parseGlossary(glossaryMarkdown);
-      for (const entry of glossaryEntries) {
-        const termMatch = fuzzyMatch(q, entry.term);
-        const defMatch = fuzzyMatch(q, entry.definition);
-        
-        if (termMatch.matches || defMatch.matches) {
-          const score = termMatch.matches ? termMatch.score * 2.0 : defMatch.score;
-          const termSlug = entry.term.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          
-          found.push({
-            chapterNumber: 0,
-            chapterTitle: entry.term,
-            chapterSlug: `glossary#term-${termSlug}`,
-            chapterPrefix: '/reference',
-            section: 'Glossary Definition',
-            snippet: entry.definition,
-            score,
-            bookTitle: 'Glossary',
-            type: 'glossary'
-          });
+      // 4. Search glossary terms
+      const glossaryMarkdown = allContent['glossary'];
+      if (glossaryMarkdown && (bookFilter === 'all' || bookFilter === 'ai-agents')) {
+        const glossaryEntries = parseGlossary(glossaryMarkdown);
+        for (const entry of glossaryEntries) {
+          const termMatch = fuzzyMatch(q, entry.term);
+          const defLower = entry.definition.toLowerCase();
+          const defMatch = defLower.includes(q);
+
+          if (termMatch.matches || defMatch) {
+            const score = termMatch.matches 
+              ? termMatch.score * 2.0 
+              : 50 + (1.0 - defLower.indexOf(q) / defLower.length) * 30;
+            const termSlug = entry.term.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+            found.push({
+              chapterNumber: 0,
+              chapterTitle: entry.term,
+              chapterSlug: `glossary#term-${termSlug}`,
+              chapterPrefix: '/reference',
+              section: 'Glossary Definition',
+              snippet: entry.definition,
+              score,
+              bookTitle: 'Glossary',
+              type: 'glossary'
+            });
+          }
         }
       }
-    }
 
-    // Sort results by score (descending) and take top 8
-    const sorted = found
-      .sort((a, b) => b.score - a.score)
-      .filter((v, i, self) => 
-        // unique key filter: avoid showing too many minor duplicate section matches for same chapter or glossary term
-        self.findIndex(t => t.chapterSlug === v.chapterSlug && t.section === v.section) === i
-      )
-      .slice(0, 8);
+      // Sort results by score (descending) and take top 8
+      const sorted = found
+        .sort((a, b) => b.score - a.score)
+        .filter((v, i, self) => 
+          // unique key filter: avoid showing too many minor duplicate section matches for same chapter or glossary term
+          self.findIndex(t => t.chapterSlug === v.chapterSlug && t.section === v.section) === i
+        )
+        .slice(0, 8);
 
-    setResults(sorted);
-    setSelectedIndex(0);
+      setResults(sorted);
+      setSelectedIndex(0);
+    }, 150);
+
+    return () => clearTimeout(handler);
   }, [query, allContent, activeBooks, bookFilter]);
 
   // Scroll active item into view
