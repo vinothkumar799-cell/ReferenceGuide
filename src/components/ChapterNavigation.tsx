@@ -12,6 +12,7 @@ import {
   X,
   Clock,
   Search,
+  Download,
 } from 'lucide-react';
 import { CHAPTERS } from '@/lib/chapters';
 import { CHAPTERS_ZTP } from '@/lib/chapters-zero-to-prod';
@@ -415,6 +416,30 @@ export default function ChapterNavigation() {
             <BookOpen className="w-4 h-4" />
             <span>Reference</span>
           </Link>
+        </div>
+
+        <div className="px-3 py-2 border-t border-textbook-border">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-textbook-muted px-3 py-1 mb-1">
+            Downloads
+          </div>
+          {currentChapter && (
+            <a
+              href={`/pdf/${bookId}/chapters/${currentChapter.slug}.pdf`}
+              download
+              className="flex items-center gap-3 w-full px-3 py-1.5 rounded-lg hover:bg-textbook-bg transition-colors text-sm text-textbook-muted hover:text-textbook-text text-left"
+            >
+              <Download className="w-4 h-4" />
+              <span>Chapter PDF</span>
+            </a>
+          )}
+          <a
+            href={`/pdf/${bookId}/${bookId}-complete.pdf`}
+            download
+            className="flex items-center gap-3 w-full px-3 py-1.5 rounded-lg hover:bg-textbook-bg transition-colors text-sm text-textbook-muted hover:text-textbook-text text-left"
+          >
+            <Download className="w-4 h-4" />
+            <span>Full Book PDF</span>
+          </a>
         </div>
 
         <div className="p-4 border-t border-textbook-border bg-textbook-bg/50">

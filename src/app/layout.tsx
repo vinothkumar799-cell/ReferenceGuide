@@ -30,9 +30,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
             try {
-              var t = localStorage.getItem('theme');
-              if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-              document.documentElement.classList.toggle('dark', t === 'dark');
+              document.documentElement.classList.remove('dark');
+              localStorage.removeItem('theme');
             } catch(e) {}
           `}}
         />

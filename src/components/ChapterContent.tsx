@@ -17,6 +17,7 @@ import {
   ChevronRight,
   X,
   Menu,
+  Download,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CHAPTERS } from '@/lib/chapters';
@@ -126,19 +127,34 @@ const MarkdownComponents = {
       {children}
     </li>
   ),
-  code: ({ inline, className, children, ...props }: any) => {
+  code: ({ inline, className, children, inPre, ...props }: any) => {
     const match = /language-(\w+)/.exec(className || '');
     const isInline = inline || !match;
-    if (isInline) {
+    
+    if (inPre && !match) {
+      return (
+        <pre className="overflow-x-auto p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-sm font-mono text-textbook-text whitespace-pre border border-textbook-border my-6">
+          <code className="font-mono whitespace-pre">{String(children).replace(/\n$/, '')}</code>
+        </pre>
+      );
+    }
+    
+    if (!inPre && isInline) {
       return (
         <code className="bg-primary-50 dark:bg-slate-800 px-1.5 py-0.5 rounded text-sm font-mono text-textbook-text" {...props}>
           {children}
         </code>
       );
     }
-    return <CodeBlock code={String(children)} language={match[1]} />;
+    
+    return <CodeBlock code={String(children)} language={match ? match[1] : 'text'} />;
   },
-  pre: ({ children }: any) => <>{children}</>,
+  pre: ({ children }: any) => {
+    if (React.isValidElement(children)) {
+      return React.cloneElement(children as React.ReactElement, { inPre: true } as any);
+    }
+    return <>{children}</>;
+  },
   blockquote: ({ children, ...props }: any) => (
     <blockquote className="border-l-4 border-primary-500 bg-primary-50 pl-4 pr-2 py-3 mb-6 italic rounded-r-lg" {...props}>
       {children}
@@ -192,17 +208,18 @@ export default function ChapterContent({
   const [tocOpen, setTocOpen] = useState(false);
   const { addToast } = useToast();
 
-  const { isZTP, chaptersList, bookSlug, numPrefix } = useMemo(() => {
+  const { isZTP, chaptersList, bookSlug, numPrefix, bookId } = useMemo(() => {
     const ztp = pathname.startsWith('/zero-to-prod');
     const js = pathname.startsWith('/javascript');
     const py = pathname.startsWith('/python');
-    if (py) return { isZTP: false, chaptersList: CHAPTERS_PY, bookSlug: '/python/chapters', numPrefix: 'PY' };
-    if (js) return { isZTP: false, chaptersList: CHAPTERS_JS, bookSlug: '/javascript/chapters', numPrefix: 'JS' };
+    if (py) return { isZTP: false, chaptersList: CHAPTERS_PY, bookSlug: '/python/chapters', numPrefix: 'PY', bookId: 'python' };
+    if (js) return { isZTP: false, chaptersList: CHAPTERS_JS, bookSlug: '/javascript/chapters', numPrefix: 'JS', bookId: 'javascript' };
     return {
       isZTP: ztp,
       chaptersList: ztp ? CHAPTERS_ZTP : CHAPTERS,
       bookSlug: ztp ? '/zero-to-prod/chapters' : '/chapters',
       numPrefix: ztp ? 'ZP' : 'AI',
+      bookId: ztp ? 'zero-to-prod' : 'ai-agents',
     };
   }, [pathname]);
 
@@ -358,6 +375,16 @@ export default function ChapterContent({
             </div>
 
             <div className="flex items-center gap-4">
+              <a
+                href={`/pdf/${bookId}/chapters/${chapter.slug}.pdf`}
+                download
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium text-sm bg-textbook-border hover:bg-textbook-bg transition-colors"
+                title="Download Chapter PDF"
+              >
+                <Download className="w-4 h-4 text-textbook-muted" />
+                <span className="hidden sm:inline">PDF</span>
+              </a>
+
               <button
                 onClick={markComplete}
                 className={cn(
@@ -545,14 +572,14 @@ export default function ChapterContent({
               {nextChapter && (
                 <Link
                   href={`${bookSlug}/${nextChapter.slug}`}
-                  className={cn('flex items-center gap-3 p-4 rounded-lg', isZTP ? 'btn-primary bg-emerald-600 hover:bg-emerald-700' : 'btn-primary')}
+                  className="flex items-center gap-3 p-4 bg-textbook-bg/50 rounded-lg hover:bg-textbook-bg transition-colors"
                 >
-                  <div>
+                  <div className="text-right">
                     <p className="text-sm text-textbook-muted">Next Chapter</p>
                     <p className="font-medium text-textbook-text">{nextChapter.title}</p>
                   </div>
-                  <div className="flex-shrink-0 w-10 h-10 rounded bg-white/20 flex items-center justify-center text-white">
-                    <span className="font-bold">{nextChapter.number}</span>
+                  <div className={cn('flex-shrink-0 w-10 h-10 rounded flex items-center justify-center', isZTP ? 'bg-emerald-50' : 'bg-primary-50')}>
+                    <span className={cn('font-bold', isZTP ? 'text-emerald-600' : 'text-primary-600')}>{nextChapter.number}</span>
                   </div>
                 </Link>
               )}

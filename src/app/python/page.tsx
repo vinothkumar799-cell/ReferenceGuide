@@ -17,6 +17,7 @@ import {
   Globe,
   Zap,
   Layers,
+  Download,
 } from 'lucide-react';
 
 const PY_FEATURES = [
@@ -147,6 +148,14 @@ export default function PythonLanding() {
             <Link href="/python#chapters" className="btn-secondary w-full sm:w-auto hover:border-blue-500/50">
               View All Chapters
             </Link>
+            <a
+              href="/pdf/python/python-complete.pdf"
+              download
+              className="btn-secondary w-full sm:w-auto hover:border-blue-500/50 flex items-center justify-center"
+            >
+              <Download className="w-5 h-5 mr-2" />
+              Download Full PDF
+            </a>
           </motion.div>
 
           {/* Stats */}

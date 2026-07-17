@@ -294,11 +294,47 @@ function getTocHtml(bookConfig, chapters) {
   `;
 }
 
+function findLocalBrowserExecutable() {
+  const cacheDir = path.join(process.cwd(), '.puppeteer-cache');
+  if (!fs.existsSync(cacheDir)) return undefined;
+
+  const targetNames = [
+    'chrome-headless-shell.exe',
+    'chrome-headless-shell',
+    'chrome.exe',
+    'chrome',
+    'chromium.exe',
+    'chromium'
+  ];
+
+  function search(dir) {
+    const files = fs.readdirSync(dir);
+    for (const file of files) {
+      const fullPath = path.join(dir, file);
+      const stat = fs.statSync(fullPath);
+      if (stat.isDirectory()) {
+        const found = search(fullPath);
+        if (found) return found;
+      } else if (targetNames.includes(file)) {
+        return fullPath;
+      }
+    }
+    return undefined;
+  }
+
+  return search(cacheDir);
+}
+
 async function generatePdf(html, outputPath, options = {}) {
-  const browser = await puppeteer.launch({
-    headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
-  });
+  const launchOptions = {
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+  };
+  const localExecutable = findLocalBrowserExecutable();
+  if (localExecutable) {
+    launchOptions.executablePath = localExecutable;
+  }
+  const browser = await puppeteer.launch(launchOptions);
   const page = await browser.newPage();
   await page.setContent(html, { waitUntil: 'networkidle0' });
   await page.pdf({

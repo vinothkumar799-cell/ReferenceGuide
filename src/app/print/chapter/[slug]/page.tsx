@@ -23,13 +23,23 @@ const PrintMarkdownComponents = {
   ul: ({ children, ...props }: any) => <ul {...props}>{children}</ul>,
   ol: ({ children, ...props }: any) => <ol {...props}>{children}</ol>,
   li: ({ children, ...props }: any) => <li {...props}>{children}</li>,
-  code: ({ inline, className, children, ...props }: CodeProps) => {
+  code: ({ inline, className, children, inPre, ...props }: any) => {
     const match = /language-(\w+)/.exec(className || '');
     const isInline = inline || !match;
-    if (isInline) {
+    
+    if (inPre && !match) {
+      return (
+        <pre>
+          <code>{String(children).replace(/\n$/, '')}</code>
+        </pre>
+      );
+    }
+    
+    if (!inPre && isInline) {
       return <code {...props}>{children}</code>;
     }
-    const lang = match[1];
+    
+    const lang = match ? match[1] : '';
     return (
       <div style={{ position: 'relative' }}>
         {lang && (
@@ -45,7 +55,12 @@ const PrintMarkdownComponents = {
       </div>
     );
   },
-  pre: ({ children }: any) => <>{children}</>,
+  pre: ({ children }: any) => {
+    if (React.isValidElement(children)) {
+      return React.cloneElement(children as React.ReactElement, { inPre: true } as any);
+    }
+    return <>{children}</>;
+  },
   blockquote: ({ children, ...props }: any) => <blockquote {...props}>{children}</blockquote>,
   table: ({ children, ...props }: any) => (
     <div style={{ overflowX: 'auto', marginBottom: '12pt' }}>

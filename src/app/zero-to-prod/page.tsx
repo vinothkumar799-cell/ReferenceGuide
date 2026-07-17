@@ -20,6 +20,7 @@ import {
   Clock,
   Layers,
   Globe,
+  Download,
 } from 'lucide-react';
 
 const ZTP_FEATURES = [
@@ -159,6 +160,14 @@ export default function ZeroToProdLanding() {
             <Link href="/zero-to-prod#chapters" className="btn-secondary w-full sm:w-auto hover:border-emerald-500/50">
               View All Chapters
             </Link>
+            <a
+              href="/pdf/zero-to-prod/zero-to-prod-complete.pdf"
+              download
+              className="btn-secondary w-full sm:w-auto hover:border-emerald-500/50 flex items-center justify-center"
+            >
+              <Download className="w-5 h-5 mr-2" />
+              Download Full PDF
+            </a>
           </motion.div>
 
           {/* Stats */}

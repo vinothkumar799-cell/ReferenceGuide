@@ -31,17 +31,32 @@ const MarkdownComponents = {
   li: ({ children, ...props }: any) => (
     <li className="text-textbook-text" {...props}>{children}</li>
   ),
-  code: ({ inline, className, children, ...props }: any) => {
+  code: ({ inline, className, children, inPre, ...props }: any) => {
     const match = /language-(\w+)/.exec(className || '');
     const isInline = inline || !match;
-    if (isInline) {
+    
+    if (inPre && !match) {
+      return (
+        <pre className="overflow-x-auto p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-sm font-mono text-textbook-text whitespace-pre border border-textbook-border my-6">
+          <code className="font-mono whitespace-pre">{String(children).replace(/\n$/, '')}</code>
+        </pre>
+      );
+    }
+    
+    if (!inPre && isInline) {
       return (
         <code className="bg-primary-50 dark:bg-slate-800 px-1.5 py-0.5 rounded text-sm font-mono text-textbook-text" {...props}>{children}</code>
       );
     }
-    return <CodeBlock code={String(children)} language={match[1]} />;
+    
+    return <CodeBlock code={String(children)} language={match ? match[1] : 'text'} />;
   },
-  pre: ({ children }: any) => <>{children}</>,
+  pre: ({ children }: any) => {
+    if (React.isValidElement(children)) {
+      return React.cloneElement(children as React.ReactElement, { inPre: true } as any);
+    }
+    return <>{children}</>;
+  },
   blockquote: ({ children, ...props }: any) => (
     <blockquote className="border-l-4 border-primary-500 bg-primary-50 dark:bg-primary-950/30 pl-4 pr-2 py-3 mb-6 italic rounded-r-lg" {...props}>{children}</blockquote>
   ),

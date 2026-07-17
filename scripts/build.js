@@ -49,6 +49,9 @@ try {
   console.log('Generating search index...');
   execSync('node scripts/generate-search-index.js', { stdio: 'inherit' });
 
+  console.log('Generating static PDFs...');
+  execSync('node scripts/pdf/generate-pdf.js', { stdio: 'inherit' });
+
   console.log('Hiding API route files...');
   const hiddenFiles = renameRouteFiles(apiPath, true);
   console.log(`Successfully hid ${hiddenFiles.length} route files.`);
